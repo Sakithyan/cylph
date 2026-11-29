@@ -66,6 +66,24 @@ int array_get(const Array *a, size_t index, double *out);
 int array_set(Array *a, size_t index, double value);
 
 /**
+ * Computes the sum of all elements (0.0 for an empty array).
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the sum (must not be NULL).
+ * @return 0 on success.
+ */
+int array_sum(const Array *a, double *out);
+
+/**
+ * Computes the arithmetic mean of all elements.
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the mean (must not be NULL).
+ * @return 0 on success, -1 if the array is empty (out is left unchanged).
+ */
+int array_mean(const Array *a, double *out);
+
+/**
  * Adds an element at the end of an array.
  *
  * The storage grows automatically when it is full: the user never has to

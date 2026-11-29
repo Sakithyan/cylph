@@ -60,6 +60,26 @@ int array_set(Array *a, size_t index, double value) {
     return 0;
 }
 
+int array_sum(const Array *a, double *out) {
+    double sum = 0.0;
+    for (size_t i = 0; i < a->length; i++) {
+        sum += a->data[i];
+    }
+    *out = sum;
+    return 0;
+}
+
+int array_mean(const Array *a, double *out) {
+    if (a->length == 0) {
+        return -1;
+    }
+
+    double sum;
+    array_sum(a, &sum);
+    *out = sum / (double)a->length;
+    return 0;
+}
+
 int array_append(Array *a, double value) {
     if (a->length == a->capacity) {
         /* Refuse to grow if doubling the block size would overflow. */

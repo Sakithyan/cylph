@@ -80,6 +80,52 @@ static void test_set_out_of_range(void) {
     array_free(empty);
 }
 
+static void test_sum_with_mixed_values(void) {
+    Array *a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -2.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 5.0));
+
+    double sum = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_sum(a, &sum));
+    TEST_ASSERT_EQUAL_DOUBLE(4.5, sum);
+    array_free(a);
+}
+
+static void test_sum_of_empty_array_is_zero(void) {
+    Array *a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double sum = 42.0;
+    TEST_ASSERT_EQUAL_INT(0, array_sum(a, &sum));
+    TEST_ASSERT_EQUAL_DOUBLE(0.0, sum);
+    array_free(a);
+}
+
+static void test_mean_with_mixed_values(void) {
+    Array *a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 2.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 4.0));
+
+    double mean = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_mean(a, &mean));
+    TEST_ASSERT_EQUAL_DOUBLE(1.5, mean);
+    array_free(a);
+}
+
+static void test_mean_of_empty_array_leaves_output_unchanged(void) {
+    Array *a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double mean = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_mean(a, &mean));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, mean);
+    array_free(a);
+}
+
 static void test_append_to_empty(void) {
     Array *a = array_create(0);
     TEST_ASSERT_EQUAL_INT(0, array_append(a, 3.5));
@@ -228,6 +274,10 @@ int main(void) {
     RUN_TEST(test_set_then_get);
     RUN_TEST(test_get_out_of_range);
     RUN_TEST(test_set_out_of_range);
+    RUN_TEST(test_sum_with_mixed_values);
+    RUN_TEST(test_sum_of_empty_array_is_zero);
+    RUN_TEST(test_mean_with_mixed_values);
+    RUN_TEST(test_mean_of_empty_array_leaves_output_unchanged);
     RUN_TEST(test_append_to_empty);
     RUN_TEST(test_append_after_existing_elements);
     RUN_TEST(test_append_many_keeps_values);
