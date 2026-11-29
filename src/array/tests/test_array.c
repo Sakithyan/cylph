@@ -1,39 +1,37 @@
 #include <stddef.h>
 
-#include "unity.h"
 #include "cylph.h"
+#include "unity.h"
 
 void setUp(void) {}
 void tearDown(void) {}
 
 static void test_create_and_free(void) {
-    Array *a = array_create(5);
+    Array* a = array_create(5);
     TEST_ASSERT_NOT_NULL(a);
     array_free(a);
 }
 
 static void test_create_empty(void) {
-    Array *a = array_create(0);
+    Array* a = array_create(0);
     TEST_ASSERT_NOT_NULL(a);
     array_free(a);
 }
 
-static void test_free_null_is_safe(void) {
-    array_free(NULL);
-}
+static void test_free_null_is_safe(void) { array_free(NULL); }
 
 static void test_length(void) {
-    Array *a = array_create(5);
+    Array* a = array_create(5);
     TEST_ASSERT_EQUAL_size_t(5, array_length(a));
     array_free(a);
 
-    Array *empty = array_create(0);
+    Array* empty = array_create(0);
     TEST_ASSERT_EQUAL_size_t(0, array_length(empty));
     array_free(empty);
 }
 
 static void test_new_elements_are_zero(void) {
-    Array *a = array_create(3);
+    Array* a = array_create(3);
     double value = -1.0;
     for (size_t i = 0; i < 3; i++) {
         TEST_ASSERT_EQUAL_INT(0, array_get(a, i, &value));
@@ -43,7 +41,7 @@ static void test_new_elements_are_zero(void) {
 }
 
 static void test_set_then_get(void) {
-    Array *a = array_create(3);
+    Array* a = array_create(3);
     TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.5));
     TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, -4.0));
 
@@ -58,30 +56,30 @@ static void test_set_then_get(void) {
 }
 
 static void test_get_out_of_range(void) {
-    Array *a = array_create(3);
+    Array* a = array_create(3);
     double value = 42.0;
     TEST_ASSERT_EQUAL_INT(-1, array_get(a, 3, &value));
     TEST_ASSERT_EQUAL_DOUBLE(42.0, value); /* out is left untouched on error */
     array_free(a);
 
-    Array *empty = array_create(0);
+    Array* empty = array_create(0);
     TEST_ASSERT_EQUAL_INT(-1, array_get(empty, 0, &value));
     array_free(empty);
 }
 
 static void test_set_out_of_range(void) {
-    Array *a = array_create(3);
+    Array* a = array_create(3);
     TEST_ASSERT_EQUAL_INT(-1, array_set(a, 3, 7.0));
     TEST_ASSERT_EQUAL_size_t(3, array_length(a)); /* the array is unchanged */
     array_free(a);
 
-    Array *empty = array_create(0);
+    Array* empty = array_create(0);
     TEST_ASSERT_EQUAL_INT(-1, array_set(empty, 0, 7.0));
     array_free(empty);
 }
 
 static void test_append_to_empty(void) {
-    Array *a = array_create(0);
+    Array* a = array_create(0);
     TEST_ASSERT_EQUAL_INT(0, array_append(a, 3.5));
     TEST_ASSERT_EQUAL_size_t(1, array_length(a));
 
@@ -92,7 +90,7 @@ static void test_append_to_empty(void) {
 }
 
 static void test_append_after_existing_elements(void) {
-    Array *a = array_create(2);
+    Array* a = array_create(2);
     TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.0));
     TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, 2.0));
     TEST_ASSERT_EQUAL_INT(0, array_append(a, 3.0));
@@ -110,7 +108,7 @@ static void test_append_after_existing_elements(void) {
 
 static void test_append_many_keeps_values(void) {
     /* Many appends force several resizes: values must survive each one. */
-    Array *a = array_create(0);
+    Array* a = array_create(0);
     for (size_t i = 0; i < 100; i++) {
         TEST_ASSERT_EQUAL_INT(0, array_append(a, (double)i));
     }
@@ -125,7 +123,7 @@ static void test_append_many_keeps_values(void) {
 }
 
 static void test_appended_element_can_be_set(void) {
-    Array *a = array_create(0);
+    Array* a = array_create(0);
     TEST_ASSERT_EQUAL_INT(0, array_append(a, 1.0));
     TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 9.0));
 
@@ -133,6 +131,52 @@ static void test_appended_element_can_be_set(void) {
     TEST_ASSERT_EQUAL_INT(0, array_get(a, 0, &value));
     TEST_ASSERT_EQUAL_DOUBLE(9.0, value);
     TEST_ASSERT_EQUAL_INT(-1, array_get(a, 1, &value));
+    array_free(a);
+}
+
+static void test_sum_with_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -2.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 5.0));
+
+    double sum = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_sum(a, &sum));
+    TEST_ASSERT_EQUAL_DOUBLE(4.5, sum);
+    array_free(a);
+}
+
+static void test_sum_of_empty_array_is_zero(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double sum = 42.0;
+    TEST_ASSERT_EQUAL_INT(0, array_sum(a, &sum));
+    TEST_ASSERT_EQUAL_DOUBLE(0.0, sum);
+    array_free(a);
+}
+
+static void test_mean_with_mixed_values(void) {
+    Array* a = array_create(4);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 2.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 4.0));
+
+    double mean = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_mean(a, &mean));
+    TEST_ASSERT_EQUAL_DOUBLE(1.125, mean);
+    array_free(a);
+}
+
+static void test_mean_of_empty_array_leaves_output_unchanged(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double mean = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_mean(a, &mean));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, mean);
     array_free(a);
 }
 
@@ -150,5 +194,9 @@ int main(void) {
     RUN_TEST(test_append_after_existing_elements);
     RUN_TEST(test_append_many_keeps_values);
     RUN_TEST(test_appended_element_can_be_set);
+    RUN_TEST(test_sum_with_mixed_values);
+    RUN_TEST(test_sum_of_empty_array_is_zero);
+    RUN_TEST(test_mean_with_mixed_values);
+    RUN_TEST(test_mean_of_empty_array_leaves_output_unchanged);
     return UNITY_END();
 }
