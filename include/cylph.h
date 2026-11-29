@@ -28,14 +28,14 @@ typedef struct Array Array;
  * @return A new array, or NULL if the memory allocation fails.
  *         The array must be released with array_free().
  */
-Array *array_create(size_t length);
+Array* array_create(size_t length);
 
 /**
  * Releases all the memory used by an array.
  *
  * @param a The array to release.
  */
-void array_free(Array *a);
+void array_free(Array* a);
 
 /**
  * Returns the number of elements in an array.
@@ -43,7 +43,7 @@ void array_free(Array *a);
  * @param a The array (must not be NULL).
  * @return The number of elements.
  */
-size_t array_length(const Array *a);
+size_t array_length(const Array* a);
 
 /**
  * Reads the element at the given index.
@@ -53,7 +53,7 @@ size_t array_length(const Array *a);
  * @param out   Receives the element (must not be NULL).
  * @return 0 on success, -1 if the index is out of range.
  */
-int array_get(const Array *a, size_t index, double *out);
+int array_get(const Array* a, size_t index, double* out);
 
 /**
  * Writes the element at the given index.
@@ -63,7 +63,7 @@ int array_get(const Array *a, size_t index, double *out);
  * @param value The value to store.
  * @return 0 on success, -1 if the index is out of range.
  */
-int array_set(Array *a, size_t index, double value);
+int array_set(Array* a, size_t index, double value);
 
 /**
  * Adds an element at the end of an array.
@@ -76,5 +76,23 @@ int array_set(Array *a, size_t index, double value);
  * @return 0 on success, -1 if the memory allocation fails
  *         (the array is then left unchanged).
  */
-int array_append(Array *a, double value);
+int array_append(Array* a, double value);
+
+/**
+ * Computes the sum of all elements (0.0 for an empty array).
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the sum (must not be NULL).
+ * @return 0 on success.
+ */
+int array_sum(const Array* a, double* out);
+
+/**
+ * Computes the arithmetic mean of all elements.
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the mean (must not be NULL).
+ * @return 0 on success, -1 if the array is empty (out is left unchanged).
+ */
+int array_mean(const Array* a, double* out);
 #endif /* CYLPH_H */

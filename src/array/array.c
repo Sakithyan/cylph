@@ -5,13 +5,13 @@
 
 /* Internal layout of an Array. Hidden from the users of the library. */
 struct Array {
-    double *data;    /* elements stored in a heap-allocated block */
+    double* data;    /* elements stored in a heap-allocated block */
     size_t length;   /* number of elements currently in the array */
     size_t capacity; /* number of elements the block can hold */
 };
 
-Array *array_create(size_t length) {
-    Array *a = malloc(sizeof(Array));
+Array* array_create(size_t length) {
+    Array* a = malloc(sizeof(Array));
     if (a == NULL) {
         return NULL;
     }
@@ -31,7 +31,7 @@ Array *array_create(size_t length) {
     return a;
 }
 
-void array_free(Array *a) {
+void array_free(Array* a) {
     if (a == NULL) {
         return;
     }
@@ -39,11 +39,9 @@ void array_free(Array *a) {
     free(a);
 }
 
-size_t array_length(const Array *a) {
-    return a->length;
-}
+size_t array_length(const Array* a) { return a->length; }
 
-int array_get(const Array *a, size_t index, double *out) {
+int array_get(const Array* a, size_t index, double* out) {
     if (index >= a->length) {
         return -1;
     }
@@ -51,7 +49,7 @@ int array_get(const Array *a, size_t index, double *out) {
     return 0;
 }
 
-int array_set(Array *a, size_t index, double value) {
+int array_set(Array* a, size_t index, double value) {
     if (index >= a->length) {
         return -1;
     }
@@ -59,7 +57,7 @@ int array_set(Array *a, size_t index, double value) {
     return 0;
 }
 
-int array_append(Array *a, double value) {
+int array_append(Array* a, double value) {
     if (a->length == a->capacity) {
         /* Refuse to grow if doubling the block size would overflow. */
         if (a->capacity > SIZE_MAX / 2 / sizeof(double)) {
@@ -68,7 +66,7 @@ int array_append(Array *a, double value) {
         size_t new_capacity = a->capacity * 2;
 
         /* Use a temporary pointer: if realloc fails, a->data is still valid. */
-        double *new_data = realloc(a->data, new_capacity * sizeof(double));
+        double* new_data = realloc(a->data, new_capacity * sizeof(double));
         if (new_data == NULL) {
             return -1;
         }
@@ -78,5 +76,25 @@ int array_append(Array *a, double value) {
 
     a->data[a->length] = value;
     a->length++;
+    return 0;
+}
+
+int array_sum(const Array* a, double* out) {
+    double sum = 0.0;
+    for (size_t i = 0; i < a->length; i++) {
+        sum += a->data[i];
+    }
+    *out = sum;
+    return 0;
+}
+
+int array_mean(const Array* a, double* out) {
+    if (a->length == 0) {
+        return -1;
+    }
+
+    double sum;
+    array_sum(a, &sum);
+    *out = sum / (double)a->length;
     return 0;
 }
