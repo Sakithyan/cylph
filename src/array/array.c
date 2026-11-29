@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Internal layout of an Array. Hidden from the users of the library. */
 struct Array {
@@ -98,5 +99,19 @@ int array_append(Array *a, double value) {
 
     a->data[a->length] = value;
     a->length++;
+    return 0;
+}
+
+int array_remove(Array *a, size_t index) {
+    if (index >= a->length) {
+        return -1;
+    }
+
+    /* Shift the elements after index one position to the left.
+     * memmove (not memcpy) because source and destination overlap. */
+    size_t count_after = a->length - index - 1;
+    memmove(&a->data[index], &a->data[index + 1], count_after * sizeof(double));
+
+    a->length--;
     return 0;
 }

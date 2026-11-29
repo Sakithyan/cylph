@@ -182,6 +182,88 @@ static void test_appended_element_can_be_set(void) {
     array_free(a);
 }
 
+/* Builds an array holding the given values, in order. */
+static Array *make_array(const double *values, size_t count) {
+    Array *a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+    for (size_t i = 0; i < count; i++) {
+        TEST_ASSERT_EQUAL_INT(0, array_append(a, values[i]));
+    }
+    return a;
+}
+
+/* Checks that an array holds exactly the expected values, in order. */
+static void assert_contents(const Array *a, const double *expected, size_t count) {
+    TEST_ASSERT_EQUAL_size_t(count, array_length(a));
+    double value = 0.0;
+    for (size_t i = 0; i < count; i++) {
+        TEST_ASSERT_EQUAL_INT(0, array_get(a, i, &value));
+        TEST_ASSERT_EQUAL_DOUBLE(expected[i], value);
+    }
+}
+
+static void test_remove_first(void) {
+    const double values[] = {1.0, 2.0, 3.0, 4.0};
+    Array *a = make_array(values, 4);
+    TEST_ASSERT_EQUAL_INT(0, array_remove(a, 0));
+
+    const double expected[] = {2.0, 3.0, 4.0};
+    assert_contents(a, expected, 3);
+    array_free(a);
+}
+
+static void test_remove_middle(void) {
+    const double values[] = {1.0, 2.0, 3.0, 4.0};
+    Array *a = make_array(values, 4);
+    TEST_ASSERT_EQUAL_INT(0, array_remove(a, 1));
+
+    const double expected[] = {1.0, 3.0, 4.0};
+    assert_contents(a, expected, 3);
+    array_free(a);
+}
+
+static void test_remove_last(void) {
+    const double values[] = {1.0, 2.0, 3.0, 4.0};
+    Array *a = make_array(values, 4);
+    TEST_ASSERT_EQUAL_INT(0, array_remove(a, 3));
+
+    const double expected[] = {1.0, 2.0, 3.0};
+    assert_contents(a, expected, 3);
+    array_free(a);
+}
+
+static void test_remove_only_element(void) {
+    const double values[] = {5.0};
+    Array *a = make_array(values, 1);
+    TEST_ASSERT_EQUAL_INT(0, array_remove(a, 0));
+    TEST_ASSERT_EQUAL_size_t(0, array_length(a));
+    array_free(a);
+}
+
+static void test_remove_out_of_range(void) {
+    const double values[] = {1.0, 2.0, 3.0};
+    Array *a = make_array(values, 3);
+    TEST_ASSERT_EQUAL_INT(-1, array_remove(a, 3));
+    assert_contents(a, values, 3); /* the array is unchanged */
+    array_free(a);
+
+    Array *empty = array_create(0);
+    TEST_ASSERT_EQUAL_INT(-1, array_remove(empty, 0));
+    TEST_ASSERT_EQUAL_size_t(0, array_length(empty));
+    array_free(empty);
+}
+
+static void test_append_after_remove(void) {
+    const double values[] = {1.0, 2.0, 3.0};
+    Array *a = make_array(values, 3);
+    TEST_ASSERT_EQUAL_INT(0, array_remove(a, 1));
+    TEST_ASSERT_EQUAL_INT(0, array_append(a, 9.0));
+
+    const double expected[] = {1.0, 3.0, 9.0};
+    assert_contents(a, expected, 3);
+    array_free(a);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_and_free);
@@ -200,5 +282,11 @@ int main(void) {
     RUN_TEST(test_append_after_existing_elements);
     RUN_TEST(test_append_many_keeps_values);
     RUN_TEST(test_appended_element_can_be_set);
+    RUN_TEST(test_remove_first);
+    RUN_TEST(test_remove_middle);
+    RUN_TEST(test_remove_last);
+    RUN_TEST(test_remove_only_element);
+    RUN_TEST(test_remove_out_of_range);
+    RUN_TEST(test_append_after_remove);
     return UNITY_END();
 }

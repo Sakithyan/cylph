@@ -95,4 +95,17 @@ int array_mean(const Array *a, double *out);
  *         (the array is then left unchanged).
  */
 int array_append(Array *a, double value);
+
+/**
+ * Removes the element at the given index.
+ *
+ * The following elements are shifted one position to the left, so the
+ * length decreases by one.
+ *
+ * @param a     The array (must not be NULL).
+ * @param index Position of the element to remove, starting at 0.
+ * @return 0 on success, -1 if the index is out of range
+ *         (the array is then left unchanged).
+ */
+int array_remove(Array *a, size_t index);
 #endif /* CYLPH_H */
