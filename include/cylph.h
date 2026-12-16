@@ -84,6 +84,48 @@ int array_sum(const Array *a, double *out);
 int array_mean(const Array *a, double *out);
 
 /**
+ * Adds corresponding elements of two arrays.
+ *
+ * @param a The first array (must not be NULL).
+ * @param b The second array (must not be NULL).
+ * @return A new array to release with array_free(), or NULL if the lengths
+ *         differ or allocation fails. Both inputs are left unchanged.
+ */
+Array *array_add(const Array *a, const Array *b);
+
+/**
+ * Subtracts each element of b from the corresponding element of a.
+ *
+ * @param a The first array (must not be NULL).
+ * @param b The second array (must not be NULL).
+ * @return A new array to release with array_free(), or NULL if the lengths
+ *         differ or allocation fails. Both inputs are left unchanged.
+ */
+Array *array_subtract(const Array *a, const Array *b);
+
+/**
+ * Multiplies corresponding elements of two arrays.
+ *
+ * @param a The first array (must not be NULL).
+ * @param b The second array (must not be NULL).
+ * @return A new array to release with array_free(), or NULL if the lengths
+ *         differ or allocation fails. Both inputs are left unchanged.
+ */
+Array *array_multiply(const Array *a, const Array *b);
+
+/**
+ * Divides each element of a by the corresponding element of b.
+ *
+ * Floating-point division by zero yields signed infinity or NaN.
+ *
+ * @param a The first array (must not be NULL).
+ * @param b The second array (must not be NULL).
+ * @return A new array to release with array_free(), or NULL if the lengths
+ *         differ or allocation fails. Both inputs are left unchanged.
+ */
+Array *array_divide(const Array *a, const Array *b);
+
+/**
  * Adds an element at the end of an array.
  *
  * The storage grows automatically when it is full: the user never has to
