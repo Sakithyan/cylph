@@ -108,4 +108,17 @@ int array_append(Array *a, double value);
  *         (the array is then left unchanged).
  */
 int array_remove(Array *a, size_t index);
+
+/**
+ * Joins two arrays into a new one: the elements of a, then those of b.
+ *
+ * The inputs are left unchanged. The same array can be given twice.
+ *
+ * @param a The first array (must not be NULL).
+ * @param b The second array (must not be NULL).
+ * @return A new array, or NULL if the memory allocation fails.
+ *         The array must be released with array_free().
+ */
+Array *array_concat(const Array *a, const Array *b);
+
 #endif /* CYLPH_H */
