@@ -42,4 +42,5 @@ target_compile_definitions(unity PUBLIC UNITY_INCLUDE_DOUBLE)
 
 # --- Modules ------------------------------------------------------------------
 add_subdirectory(src/core)
+add_subdirectory(src/matrix)
 add_subdirectory(src/array)
