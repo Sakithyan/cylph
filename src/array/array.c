@@ -115,3 +115,15 @@ int array_remove(Array *a, size_t index) {
     a->length--;
     return 0;
 }
+
+Array *array_concat(const Array *a, const Array *b) {
+    /* The sum cannot overflow: both lengths count doubles held in memory. */
+    Array *result = array_create(a->length + b->length);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    memcpy(result->data, a->data, a->length * sizeof(double));
+    memcpy(result->data + a->length, b->data, b->length * sizeof(double));
+    return result;
+}
