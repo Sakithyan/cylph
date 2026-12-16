@@ -121,4 +121,68 @@ int array_remove(Array *a, size_t index);
  */
 Array *array_concat(const Array *a, const Array *b);
 
+/**
+ * A two-dimensional matrix of doubles, stored row after row.
+ *
+ * The structure is opaque, like Array.
+ */
+typedef struct Matrix Matrix;
+
+/**
+ * Creates a new matrix of the given size, with all elements set to 0.
+ *
+ * @param rows Number of rows.
+ * @param cols Number of columns.
+ * @return A new matrix, or NULL if the size is too large or if the memory
+ *         allocation fails. The matrix must be released with matrix_free().
+ */
+Matrix *matrix_create(size_t rows, size_t cols);
+
+/**
+ * Releases all the memory used by a matrix.
+ *
+ * @param m The matrix to release (NULL is accepted).
+ */
+void matrix_free(Matrix *m);
+
+/**
+ * Returns the number of rows in a matrix.
+ *
+ * @param m The matrix (must not be NULL).
+ * @return The number of rows.
+ */
+size_t matrix_rows(const Matrix *m);
+
+/**
+ * Returns the number of columns in a matrix.
+ *
+ * @param m The matrix (must not be NULL).
+ * @return The number of columns.
+ */
+size_t matrix_cols(const Matrix *m);
+
+/**
+ * Reads the element at the given row and column.
+ *
+ * @param m   The matrix (must not be NULL).
+ * @param row Row of the element, starting at 0.
+ * @param col Column of the element, starting at 0.
+ * @param out Receives the element (must not be NULL).
+ * @return 0 on success, -1 if the row or column is out of range
+ *         (out is then left unchanged).
+ */
+int matrix_get(const Matrix *m, size_t row, size_t col, double *out);
+
+/**
+ * Writes the element at the given row and column.
+ *
+ * @param m     The matrix (must not be NULL).
+ * @param row   Row of the element, starting at 0.
+ * @param col   Column of the element, starting at 0.
+ * @param value The value to store.
+ * @return 0 on success, -1 if the row or column is out of range
+ *         (the matrix is then left unchanged).
+ */
+int matrix_set(Matrix *m, size_t row, size_t col, double value);
+
 #endif /* CYLPH_H */
