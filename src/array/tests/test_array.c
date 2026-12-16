@@ -264,6 +264,82 @@ static void test_append_after_remove(void) {
     array_free(a);
 }
 
+static void test_concat_two_arrays(void) {
+    const double first[] = {1.0, 2.0};
+    const double second[] = {3.0, 4.0, 5.0};
+    Array *a = make_array(first, 2);
+    Array *b = make_array(second, 3);
+
+    Array *result = array_concat(a, b);
+    TEST_ASSERT_NOT_NULL(result);
+    const double expected[] = {1.0, 2.0, 3.0, 4.0, 5.0};
+    assert_contents(result, expected, 5);
+
+    /* the inputs are unchanged */
+    assert_contents(a, first, 2);
+    assert_contents(b, second, 3);
+    array_free(result);
+    array_free(b);
+    array_free(a);
+}
+
+static void test_concat_with_empty_array(void) {
+    const double values[] = {1.0, 2.0};
+    Array *a = make_array(values, 2);
+    Array *empty = array_create(0);
+
+    Array *empty_last = array_concat(a, empty);
+    TEST_ASSERT_NOT_NULL(empty_last);
+    assert_contents(empty_last, values, 2);
+
+    Array *empty_first = array_concat(empty, a);
+    TEST_ASSERT_NOT_NULL(empty_first);
+    assert_contents(empty_first, values, 2);
+
+    Array *both_empty = array_concat(empty, empty);
+    TEST_ASSERT_NOT_NULL(both_empty);
+    TEST_ASSERT_EQUAL_size_t(0, array_length(both_empty));
+
+    array_free(both_empty);
+    array_free(empty_first);
+    array_free(empty_last);
+    array_free(empty);
+    array_free(a);
+}
+
+static void test_concat_array_with_itself(void) {
+    const double values[] = {1.0, 2.0};
+    Array *a = make_array(values, 2);
+
+    Array *result = array_concat(a, a);
+    TEST_ASSERT_NOT_NULL(result);
+    const double expected[] = {1.0, 2.0, 1.0, 2.0};
+    assert_contents(result, expected, 4);
+    array_free(result);
+    array_free(a);
+}
+
+static void test_concat_result_is_independent(void) {
+    const double first[] = {1.0};
+    const double second[] = {2.0};
+    Array *a = make_array(first, 1);
+    Array *b = make_array(second, 1);
+    Array *result = array_concat(a, b);
+    TEST_ASSERT_NOT_NULL(result);
+
+    /* changing the result must not change the inputs */
+    TEST_ASSERT_EQUAL_INT(0, array_set(result, 0, 9.0));
+    TEST_ASSERT_EQUAL_INT(0, array_append(result, 3.0));
+    const double expected[] = {9.0, 2.0, 3.0};
+    assert_contents(result, expected, 3);
+    assert_contents(a, first, 1);
+    assert_contents(b, second, 1);
+
+    array_free(result);
+    array_free(b);
+    array_free(a);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_and_free);
@@ -288,5 +364,9 @@ int main(void) {
     RUN_TEST(test_remove_only_element);
     RUN_TEST(test_remove_out_of_range);
     RUN_TEST(test_append_after_remove);
+    RUN_TEST(test_concat_two_arrays);
+    RUN_TEST(test_concat_with_empty_array);
+    RUN_TEST(test_concat_array_with_itself);
+    RUN_TEST(test_concat_result_is_independent);
     return UNITY_END();
 }
