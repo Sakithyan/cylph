@@ -28,14 +28,14 @@ typedef struct Array Array;
  * @return A new array, or NULL if the memory allocation fails.
  *         The array must be released with array_free().
  */
-Array *array_create(size_t length);
+Array* array_create(size_t length);
 
 /**
  * Releases all the memory used by an array.
  *
  * @param a The array to release.
  */
-void array_free(Array *a);
+void array_free(Array* a);
 
 /**
  * Returns the number of elements in an array.
@@ -43,7 +43,7 @@ void array_free(Array *a);
  * @param a The array (must not be NULL).
  * @return The number of elements.
  */
-size_t array_length(const Array *a);
+size_t array_length(const Array* a);
 
 /**
  * Reads the element at the given index.
@@ -53,7 +53,7 @@ size_t array_length(const Array *a);
  * @param out   Receives the element (must not be NULL).
  * @return 0 on success, -1 if the index is out of range.
  */
-int array_get(const Array *a, size_t index, double *out);
+int array_get(const Array* a, size_t index, double* out);
 
 /**
  * Writes the element at the given index.
@@ -63,7 +63,7 @@ int array_get(const Array *a, size_t index, double *out);
  * @param value The value to store.
  * @return 0 on success, -1 if the index is out of range.
  */
-int array_set(Array *a, size_t index, double value);
+int array_set(Array* a, size_t index, double value);
 
 /**
  * Computes the sum of all elements (0.0 for an empty array).
@@ -72,7 +72,7 @@ int array_set(Array *a, size_t index, double value);
  * @param out Receives the sum (must not be NULL).
  * @return 0 on success.
  */
-int array_sum(const Array *a, double *out);
+int array_sum(const Array* a, double* out);
 
 /**
  * Computes the arithmetic mean of all elements.
@@ -81,7 +81,7 @@ int array_sum(const Array *a, double *out);
  * @param out Receives the mean (must not be NULL).
  * @return 0 on success, -1 if the array is empty (out is left unchanged).
  */
-int array_mean(const Array *a, double *out);
+int array_mean(const Array* a, double* out);
 
 /**
  * Adds corresponding elements of two arrays.
@@ -91,7 +91,7 @@ int array_mean(const Array *a, double *out);
  * @return A new array to release with array_free(), or NULL if the lengths
  *         differ or allocation fails. Both inputs are left unchanged.
  */
-Array *array_add(const Array *a, const Array *b);
+Array* array_add(const Array* a, const Array* b);
 
 /**
  * Subtracts each element of b from the corresponding element of a.
@@ -101,7 +101,7 @@ Array *array_add(const Array *a, const Array *b);
  * @return A new array to release with array_free(), or NULL if the lengths
  *         differ or allocation fails. Both inputs are left unchanged.
  */
-Array *array_subtract(const Array *a, const Array *b);
+Array* array_subtract(const Array* a, const Array* b);
 
 /**
  * Multiplies corresponding elements of two arrays.
@@ -111,7 +111,7 @@ Array *array_subtract(const Array *a, const Array *b);
  * @return A new array to release with array_free(), or NULL if the lengths
  *         differ or allocation fails. Both inputs are left unchanged.
  */
-Array *array_multiply(const Array *a, const Array *b);
+Array* array_multiply(const Array* a, const Array* b);
 
 /**
  * Divides each element of a by the corresponding element of b.
@@ -123,7 +123,7 @@ Array *array_multiply(const Array *a, const Array *b);
  * @return A new array to release with array_free(), or NULL if the lengths
  *         differ or allocation fails. Both inputs are left unchanged.
  */
-Array *array_divide(const Array *a, const Array *b);
+Array* array_divide(const Array* a, const Array* b);
 
 /**
  * Adds an element at the end of an array.
@@ -136,7 +136,7 @@ Array *array_divide(const Array *a, const Array *b);
  * @return 0 on success, -1 if the memory allocation fails
  *         (the array is then left unchanged).
  */
-int array_append(Array *a, double value);
+int array_append(Array* a, double value);
 
 /**
  * Removes the element at the given index.
@@ -149,7 +149,7 @@ int array_append(Array *a, double value);
  * @return 0 on success, -1 if the index is out of range
  *         (the array is then left unchanged).
  */
-int array_remove(Array *a, size_t index);
+int array_remove(Array* a, size_t index);
 
 /**
  * Joins two arrays into a new one: the elements of a, then those of b.
@@ -161,7 +161,7 @@ int array_remove(Array *a, size_t index);
  * @return A new array, or NULL if the memory allocation fails.
  *         The array must be released with array_free().
  */
-Array *array_concat(const Array *a, const Array *b);
+Array* array_concat(const Array* a, const Array* b);
 
 /**
  * A two-dimensional matrix of doubles, stored row after row.
@@ -178,14 +178,14 @@ typedef struct Matrix Matrix;
  * @return A new matrix, or NULL if the size is too large or if the memory
  *         allocation fails. The matrix must be released with matrix_free().
  */
-Matrix *matrix_create(size_t rows, size_t cols);
+Matrix* matrix_create(size_t rows, size_t cols);
 
 /**
  * Releases all the memory used by a matrix.
  *
  * @param m The matrix to release (NULL is accepted).
  */
-void matrix_free(Matrix *m);
+void matrix_free(Matrix* m);
 
 /**
  * Returns the number of rows in a matrix.
@@ -193,7 +193,7 @@ void matrix_free(Matrix *m);
  * @param m The matrix (must not be NULL).
  * @return The number of rows.
  */
-size_t matrix_rows(const Matrix *m);
+size_t matrix_rows(const Matrix* m);
 
 /**
  * Returns the number of columns in a matrix.
@@ -201,7 +201,7 @@ size_t matrix_rows(const Matrix *m);
  * @param m The matrix (must not be NULL).
  * @return The number of columns.
  */
-size_t matrix_cols(const Matrix *m);
+size_t matrix_cols(const Matrix* m);
 
 /**
  * Reads the element at the given row and column.
@@ -213,7 +213,7 @@ size_t matrix_cols(const Matrix *m);
  * @return 0 on success, -1 if the row or column is out of range
  *         (out is then left unchanged).
  */
-int matrix_get(const Matrix *m, size_t row, size_t col, double *out);
+int matrix_get(const Matrix* m, size_t row, size_t col, double* out);
 
 /**
  * Writes the element at the given row and column.
@@ -225,6 +225,6 @@ int matrix_get(const Matrix *m, size_t row, size_t col, double *out);
  * @return 0 on success, -1 if the row or column is out of range
  *         (the matrix is then left unchanged).
  */
-int matrix_set(Matrix *m, size_t row, size_t col, double value);
+int matrix_set(Matrix* m, size_t row, size_t col, double value);
 
 #endif /* CYLPH_H */

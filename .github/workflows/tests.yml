@@ -27,7 +27,7 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build -C Debug --output-on-failure
 
-  
+
   # Code coverage (gcov + gcovr, C equivalent of pytest-cov from CM3).
   coverage:
     runs-on: ubuntu-22.04
@@ -68,3 +68,18 @@ jobs:
             coverage.txt
             coverage.xml
             coverage.html
+  # Formatting and static analysis: the same hooks as the local pre-commit.
+  pre-commit:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Install pre-commit
+        run: python3 -m pip install pre-commit
+
+      - name: Run pre-commit on all files
+        run: pre-commit run --all-files --show-diff-on-failure
