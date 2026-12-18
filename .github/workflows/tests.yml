@@ -27,7 +27,7 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build -C Debug --output-on-failure
 
-  
+
   # Code coverage (gcov + gcovr, C equivalent of pytest-cov from CM3).
   coverage:
     runs-on: ubuntu-22.04
