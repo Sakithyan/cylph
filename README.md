@@ -65,6 +65,10 @@ Tests are written with Unity and live next to the code they check, in
 `src/<module>/tests/` (for example `src/core/tests/test_core.c`). Each
 module registers its tests with CTest in its own `src/<module>/CMakeLists.txt`.
 The same commands run in the CI on every pull request (Ubuntu and Windows).
+The CI also runs the tests on Ubuntu under AddressSanitizer and
+UndefinedBehaviorSanitizer (`-fsanitize=address,undefined`) to catch memory
+leaks, out-of-bounds accesses and undefined behaviour, since Cylph manages
+its memory by hand.
 
 ## Contributing
 
