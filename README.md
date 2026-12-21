@@ -1,8 +1,7 @@
 # Cylph
 
-A NumPy-like library for C: multidimensional arrays, vectorized operations
-and broadcasting. One call acts on the whole array, memory is managed for
-you.
+A NumPy-like library for C: arrays, matrices, vectorized operations and
+broadcasting. One call acts on the whole array, memory is managed for you.
 
 ## Why Cylph
 
@@ -11,15 +10,66 @@ Writing numerical code in C usually means writing many loops and managing
 create an array, you apply an operation on the whole array in one call,
 and the memory is handled for you.
 
-## Planned features
+## Features
 
-- Multidimensional arrays (`ndim`, `shape`, typed elements)
-- Hidden memory management (no `malloc` / `free` for the user)
-- Scalar operations on arrays (`A += 4`)
-- Element-wise operations between arrays (`A = B + C`)
-- Reductions along an axis (`sum`, `mean` with `axis`)
-- Broadcasting between arrays of different shapes
-- Debug printing (`array_print`)
+All elements are of type `double`.
+
+| Feature | Functions | NumPy equivalent |
+|---|---|---|
+| Arrays that grow by themselves | `array_append`, `array_remove`, `array_concat` | `np.append`, `np.delete`, `np.concatenate` |
+| Operations between two arrays | `array_add`, `array_subtract`, `array_multiply`, `array_divide` | `a + b` |
+| Operations with a number | `array_add_scalar`, `array_subtract_scalar`, ... | `a + 4` |
+| Reductions | `array_sum`, `array_mean`, `array_min`, `array_max` | `a.sum()` |
+| Matrices | `matrix_create`, `matrix_get`, `matrix_set` | `np.zeros((2, 3))` |
+| Reductions along an axis | `matrix_sum_axis`, `matrix_mean_axis` | `m.sum(axis=0)` |
+| Broadcasting a row over a matrix | `matrix_add_row`, `matrix_subtract_row`, ... | `m + row` |
+| Printing | `array_print` | `print(a)` |
+
+You never call `malloc` or `realloc`. Each object you create is released
+with one call: `array_free` or `matrix_free`.
+
+Every function is documented in [`include/cylph.h`](include/cylph.h).
+
+## Usage
+
+```c
+#include "cylph.h"
+
+int main(void) {
+    Array* a = array_create(0);
+    array_append(a, 1.0);
+    array_append(a, 2.5);
+    array_append(a, 3.0);
+
+    Array* b = array_add_scalar(a, 4.0);
+    array_print(b); /* [5, 6.5, 7] */
+
+    array_free(b);
+    array_free(a);
+    return 0;
+}
+```
+
+Functions that create an object return `NULL` on failure, for example when
+the lengths differ. This short example does not check it, a real program
+should.
+
+To use Cylph in your own CMake project, copy this repository into it, then:
+
+```cmake
+add_subdirectory(cylph)
+target_link_libraries(my_program PRIVATE cylph)
+```
+
+A longer example, with matrices and broadcasting, is in
+[`examples/demo.c`](examples/demo.c). After building, run it with:
+
+```sh
+./build/examples/demo
+```
+
+On Windows, the program is `build\examples\demo.exe`, or
+`build\examples\Debug\demo.exe` with Visual Studio.
 
 ## Build
 
@@ -37,7 +87,7 @@ cmake -B build
 cmake --build build
 ```
 
-This builds the `cylph` library and the test executables in the `build/`
+This builds the `cylph` library, the tests and the example in the `build/`
 directory.
 
 With a multi-configuration generator such as Visual Studio, also give the
