@@ -126,6 +126,48 @@ Array* array_multiply(const Array* a, const Array* b);
 Array* array_divide(const Array* a, const Array* b);
 
 /**
+ * Adds a scalar to every element of an array.
+ *
+ * @param a     The array (must not be NULL).
+ * @param value The scalar to add.
+ * @return A new array to release with array_free(), or NULL if allocation fails.
+ *         The input is left unchanged.
+ */
+Array* array_add_scalar(const Array* a, double value);
+
+/**
+ * Subtracts a scalar from every element of an array.
+ *
+ * @param a     The array (must not be NULL).
+ * @param value The scalar to subtract.
+ * @return A new array to release with array_free(), or NULL if allocation fails.
+ *         The input is left unchanged.
+ */
+Array* array_subtract_scalar(const Array* a, double value);
+
+/**
+ * Multiplies every element of an array by a scalar.
+ *
+ * @param a     The array (must not be NULL).
+ * @param value The scalar multiplier.
+ * @return A new array to release with array_free(), or NULL if allocation fails.
+ *         The input is left unchanged.
+ */
+Array* array_multiply_scalar(const Array* a, double value);
+
+/**
+ * Divides every element of an array by a scalar.
+ *
+ * Floating-point division by zero yields signed infinity or NaN.
+ *
+ * @param a     The array (must not be NULL).
+ * @param value The scalar divisor.
+ * @return A new array to release with array_free(), or NULL if allocation fails.
+ *         The input is left unchanged.
+ */
+Array* array_divide_scalar(const Array* a, double value);
+
+/**
  * Adds an element at the end of an array.
  *
  * The storage grows automatically when it is full: the user never has to
