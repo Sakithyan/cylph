@@ -1,10 +1,61 @@
+/* Capturing array_print's output needs the file-descriptor duplication
+ * functions. On POSIX they live in <unistd.h> and require _POSIX_C_SOURCE
+ * under -std=c11; on Windows the same functions exist in <io.h> with a
+ * leading underscore. */
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stddef.h>
+#include <stdio.h>
+
+#ifdef _WIN32
+#include <io.h>
+#define cylph_dup    _dup
+#define cylph_dup2   _dup2
+#define cylph_fileno _fileno
+#define cylph_close  _close
+#else
+#include <unistd.h>
+#define cylph_dup    dup
+#define cylph_dup2   dup2
+#define cylph_fileno fileno
+#define cylph_close  close
+#endif
 
 #include "cylph.h"
 #include "unity.h"
 
 void setUp(void) {}
 void tearDown(void) {}
+
+/* Runs array_print while redirecting standard output to a temporary file,
+ * then copies what was printed into buf. Standard output is restored so
+ * that Unity's own reporting keeps working afterwards. The temporary file
+ * is opened in the current directory (not via tmpfile(), which some older
+ * MinGW runtimes place at the drive root, where access may be denied) and
+ * removed once it has been read. */
+static void capture_print(const Array* a, char* buf, size_t buf_size) {
+    const char* tmp_path = "test_array_print.tmp";
+
+    fflush(stdout);
+    int saved = cylph_dup(cylph_fileno(stdout));
+    FILE* tmp = fopen(tmp_path, "w+b");
+    TEST_ASSERT_NOT_NULL(tmp);
+    cylph_dup2(cylph_fileno(tmp), cylph_fileno(stdout));
+
+    array_print(a);
+    fflush(stdout);
+
+    cylph_dup2(saved, cylph_fileno(stdout));
+    cylph_close(saved);
+
+    rewind(tmp);
+    size_t n = fread(buf, 1, buf_size - 1, tmp);
+    buf[n] = '\0';
+    fclose(tmp);
+    remove(tmp_path);
+}
 
 static void test_create_and_free(void) {
     Array* a = array_create(5);
@@ -121,6 +172,108 @@ static void test_mean_of_empty_array_leaves_output_unchanged(void) {
     double mean = 42.0;
     TEST_ASSERT_EQUAL_INT(-1, array_mean(a, &mean));
     TEST_ASSERT_EQUAL_DOUBLE(42.0, mean);
+    array_free(a);
+}
+
+static void test_min_with_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 3.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 2.0));
+
+    double min = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(-1.5, min);
+    array_free(a);
+}
+
+static void test_min_with_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 7.0));
+
+    double min = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(7.0, min);
+    array_free(a);
+}
+
+static void test_min_of_empty_array_leaves_output_unchanged(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double min = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, min);
+    array_free(a);
+}
+
+static void test_max_with_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 3.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 2.0));
+
+    double max = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(3.0, max);
+    array_free(a);
+}
+
+static void test_max_with_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 7.0));
+
+    double max = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(7.0, max);
+    array_free(a);
+}
+
+static void test_max_of_empty_array_leaves_output_unchanged(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double max = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, max);
+    array_free(a);
+}
+
+static void test_print_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, 2.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 3.0));
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[1, 2.5, 3]\n", buf);
+    array_free(a);
+}
+
+static void test_print_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 42.0));
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[42]\n", buf);
+    array_free(a);
+}
+
+static void test_print_empty_array(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[]\n", buf);
     array_free(a);
 }
 
@@ -352,6 +505,15 @@ int main(void) {
     RUN_TEST(test_sum_of_empty_array_is_zero);
     RUN_TEST(test_mean_with_mixed_values);
     RUN_TEST(test_mean_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_min_with_mixed_values);
+    RUN_TEST(test_min_with_one_element);
+    RUN_TEST(test_min_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_max_with_mixed_values);
+    RUN_TEST(test_max_with_one_element);
+    RUN_TEST(test_max_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_print_mixed_values);
+    RUN_TEST(test_print_one_element);
+    RUN_TEST(test_print_empty_array);
     RUN_TEST(test_append_to_empty);
     RUN_TEST(test_append_after_existing_elements);
     RUN_TEST(test_append_many_keeps_values);

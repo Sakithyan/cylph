@@ -84,6 +84,32 @@ int array_sum(const Array* a, double* out);
 int array_mean(const Array* a, double* out);
 
 /**
+ * Finds the smallest element of the array.
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the minimum (must not be NULL).
+ * @return 0 on success, -1 if the array is empty (out is left unchanged).
+ */
+int array_min(const Array* a, double* out);
+
+/**
+ * Finds the largest element of the array.
+ *
+ * @param a   The array (must not be NULL).
+ * @param out Receives the maximum (must not be NULL).
+ * @return 0 on success, -1 if the array is empty (out is left unchanged).
+ */
+int array_max(const Array* a, double* out);
+
+/**
+ * Prints the array to standard output as "[1, 2.5, 3]" followed by a
+ * newline. An empty array prints "[]".
+ *
+ * @param a The array (must not be NULL).
+ */
+void array_print(const Array* a);
+
+/**
  * Adds corresponding elements of two arrays.
  *
  * @param a The first array (must not be NULL).
