@@ -1,6 +1,7 @@
 #include "cylph.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -76,6 +77,47 @@ int array_mean(const Array* a, double* out) {
     array_sum(a, &sum);
     *out = sum / (double)a->length;
     return 0;
+}
+
+int array_min(const Array* a, double* out) {
+    if (a->length == 0) {
+        return -1;
+    }
+
+    double min = a->data[0];
+    for (size_t i = 1; i < a->length; i++) {
+        if (a->data[i] < min) {
+            min = a->data[i];
+        }
+    }
+    *out = min;
+    return 0;
+}
+
+int array_max(const Array* a, double* out) {
+    if (a->length == 0) {
+        return -1;
+    }
+
+    double max = a->data[0];
+    for (size_t i = 1; i < a->length; i++) {
+        if (a->data[i] > max) {
+            max = a->data[i];
+        }
+    }
+    *out = max;
+    return 0;
+}
+
+void array_print(const Array* a) {
+    putchar('[');
+    for (size_t i = 0; i < a->length; i++) {
+        if (i > 0) {
+            printf(", ");
+        }
+        printf("%g", a->data[i]);
+    }
+    printf("]\n");
 }
 
 int array_append(Array* a, double value) {

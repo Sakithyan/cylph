@@ -1,10 +1,37 @@
+/* Expose POSIX fileno/dup/dup2 under -std=c11 (C extensions are off). */
+#define _POSIX_C_SOURCE 200809L
+
 #include <stddef.h>
+#include <stdio.h>
+#include <unistd.h>
 
 #include "cylph.h"
 #include "unity.h"
 
 void setUp(void) {}
 void tearDown(void) {}
+
+/* Runs array_print while redirecting standard output to a temporary file,
+ * then copies what was printed into buf. Standard output is restored so
+ * that Unity's own reporting keeps working afterwards. */
+static void capture_print(const Array* a, char* buf, size_t buf_size) {
+    fflush(stdout);
+    int saved = dup(STDOUT_FILENO);
+    FILE* tmp = tmpfile();
+    TEST_ASSERT_NOT_NULL(tmp);
+    dup2(fileno(tmp), STDOUT_FILENO);
+
+    array_print(a);
+    fflush(stdout);
+
+    dup2(saved, STDOUT_FILENO);
+    close(saved);
+
+    rewind(tmp);
+    size_t n = fread(buf, 1, buf_size - 1, tmp);
+    buf[n] = '\0';
+    fclose(tmp);
+}
 
 static void test_create_and_free(void) {
     Array* a = array_create(5);
@@ -121,6 +148,108 @@ static void test_mean_of_empty_array_leaves_output_unchanged(void) {
     double mean = 42.0;
     TEST_ASSERT_EQUAL_INT(-1, array_mean(a, &mean));
     TEST_ASSERT_EQUAL_DOUBLE(42.0, mean);
+    array_free(a);
+}
+
+static void test_min_with_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 3.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 2.0));
+
+    double min = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(-1.5, min);
+    array_free(a);
+}
+
+static void test_min_with_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 7.0));
+
+    double min = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(7.0, min);
+    array_free(a);
+}
+
+static void test_min_of_empty_array_leaves_output_unchanged(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double min = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_min(a, &min));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, min);
+    array_free(a);
+}
+
+static void test_max_with_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 3.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, -1.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 2.0));
+
+    double max = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(3.0, max);
+    array_free(a);
+}
+
+static void test_max_with_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 7.0));
+
+    double max = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(7.0, max);
+    array_free(a);
+}
+
+static void test_max_of_empty_array_leaves_output_unchanged(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    double max = 42.0;
+    TEST_ASSERT_EQUAL_INT(-1, array_max(a, &max));
+    TEST_ASSERT_EQUAL_DOUBLE(42.0, max);
+    array_free(a);
+}
+
+static void test_print_mixed_values(void) {
+    Array* a = array_create(3);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 1.0));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 1, 2.5));
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 2, 3.0));
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[1, 2.5, 3]\n", buf);
+    array_free(a);
+}
+
+static void test_print_one_element(void) {
+    Array* a = array_create(1);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_INT(0, array_set(a, 0, 42.0));
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[42]\n", buf);
+    array_free(a);
+}
+
+static void test_print_empty_array(void) {
+    Array* a = array_create(0);
+    TEST_ASSERT_NOT_NULL(a);
+
+    char buf[64];
+    capture_print(a, buf, sizeof(buf));
+    TEST_ASSERT_EQUAL_STRING("[]\n", buf);
     array_free(a);
 }
 
@@ -352,6 +481,15 @@ int main(void) {
     RUN_TEST(test_sum_of_empty_array_is_zero);
     RUN_TEST(test_mean_with_mixed_values);
     RUN_TEST(test_mean_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_min_with_mixed_values);
+    RUN_TEST(test_min_with_one_element);
+    RUN_TEST(test_min_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_max_with_mixed_values);
+    RUN_TEST(test_max_with_one_element);
+    RUN_TEST(test_max_of_empty_array_leaves_output_unchanged);
+    RUN_TEST(test_print_mixed_values);
+    RUN_TEST(test_print_one_element);
+    RUN_TEST(test_print_empty_array);
     RUN_TEST(test_append_to_empty);
     RUN_TEST(test_append_after_existing_elements);
     RUN_TEST(test_append_many_keeps_values);
