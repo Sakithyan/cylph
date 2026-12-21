@@ -31,11 +31,16 @@ void tearDown(void) {}
 
 /* Runs array_print while redirecting standard output to a temporary file,
  * then copies what was printed into buf. Standard output is restored so
- * that Unity's own reporting keeps working afterwards. */
+ * that Unity's own reporting keeps working afterwards. The temporary file
+ * is opened in the current directory (not via tmpfile(), which some older
+ * MinGW runtimes place at the drive root, where access may be denied) and
+ * removed once it has been read. */
 static void capture_print(const Array* a, char* buf, size_t buf_size) {
+    const char* tmp_path = "test_array_print.tmp";
+
     fflush(stdout);
     int saved = cylph_dup(cylph_fileno(stdout));
-    FILE* tmp = tmpfile();
+    FILE* tmp = fopen(tmp_path, "w+b");
     TEST_ASSERT_NOT_NULL(tmp);
     cylph_dup2(cylph_fileno(tmp), cylph_fileno(stdout));
 
@@ -49,6 +54,7 @@ static void capture_print(const Array* a, char* buf, size_t buf_size) {
     size_t n = fread(buf, 1, buf_size - 1, tmp);
     buf[n] = '\0';
     fclose(tmp);
+    remove(tmp_path);
 }
 
 static void test_create_and_free(void) {
