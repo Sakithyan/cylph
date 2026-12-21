@@ -227,4 +227,31 @@ int matrix_get(const Matrix* m, size_t row, size_t col, double* out);
  */
 int matrix_set(Matrix* m, size_t row, size_t col, double value);
 
+/**
+ * Computes the sum of a matrix along an axis.
+ *
+ * With axis 0, the rows are added together: one value per column.
+ * With axis 1, the columns are added together: one value per row.
+ * A sum of zero elements is 0.
+ *
+ * @param m    The matrix (must not be NULL).
+ * @param axis The axis to reduce: 0 or 1.
+ * @return A new array to release with array_free(), or NULL if the axis is
+ *         invalid or if the memory allocation fails.
+ */
+Array* matrix_sum_axis(const Matrix* m, int axis);
+
+/**
+ * Computes the arithmetic mean of a matrix along an axis.
+ *
+ * The axis has the same meaning as in matrix_sum_axis().
+ *
+ * @param m    The matrix (must not be NULL).
+ * @param axis The axis to reduce: 0 or 1.
+ * @return A new array to release with array_free(), or NULL if the axis is
+ *         invalid, if it has no element (the mean is then undefined), or if
+ *         the memory allocation fails.
+ */
+Array* matrix_mean_axis(const Matrix* m, int axis);
+
 #endif /* CYLPH_H */
