@@ -213,6 +213,160 @@ static void test_scalar_division_by_negative_zero_preserves_sign(void) {
     array_free(a);
 }
 
+static Matrix* make_matrix(const double* values, size_t rows, size_t cols) {
+    Matrix* m = matrix_create(rows, cols);
+    TEST_ASSERT_NOT_NULL(m);
+    for (size_t i = 0; i < rows; i++) {
+        for (size_t j = 0; j < cols; j++) {
+            TEST_ASSERT_EQUAL_INT(0, matrix_set(m, i, j, values[i * cols + j]));
+        }
+    }
+    return m;
+}
+
+static void assert_matrix_dimensions(const Matrix* m, size_t rows, size_t cols) {
+    TEST_ASSERT_NOT_NULL(m);
+    TEST_ASSERT_EQUAL_size_t(rows, matrix_rows(m));
+    TEST_ASSERT_EQUAL_size_t(cols, matrix_cols(m));
+}
+
+static void assert_matrix_values(const Matrix* m, const double* expected, size_t rows,
+                                 size_t cols) {
+    assert_matrix_dimensions(m, rows, cols);
+    for (size_t i = 0; i < rows; i++) {
+        for (size_t j = 0; j < cols; j++) {
+            double value = 0.0;
+            TEST_ASSERT_EQUAL_INT(0, matrix_get(m, i, j, &value));
+            TEST_ASSERT_EQUAL_DOUBLE(expected[i * cols + j], value);
+        }
+    }
+}
+
+static void test_row_operations_return_expected_values_and_preserve_inputs(void) {
+    const double matrix_values[] = {6.0, -8.0, 3.0, 10.0, 12.0, -4.0};
+    const double row_values[] = {2.0, 4.0, -2.0};
+    Matrix* m = make_matrix(matrix_values, 2, 3);
+    Array* row = make_array(row_values, 3);
+
+    const double expected_sum[] = {8.0, -4.0, 1.0, 12.0, 16.0, -6.0};
+    Matrix* sum = matrix_add_row(m, row);
+    assert_matrix_values(sum, expected_sum, 2, 3);
+    TEST_ASSERT_TRUE(sum != m);
+
+    const double expected_difference[] = {4.0, -12.0, 5.0, 8.0, 8.0, -2.0};
+    Matrix* difference = matrix_subtract_row(m, row);
+    assert_matrix_values(difference, expected_difference, 2, 3);
+    TEST_ASSERT_TRUE(difference != m);
+
+    const double expected_product[] = {12.0, -32.0, -6.0, 20.0, 48.0, 8.0};
+    Matrix* product = matrix_multiply_row(m, row);
+    assert_matrix_values(product, expected_product, 2, 3);
+    TEST_ASSERT_TRUE(product != m);
+
+    const double expected_quotient[] = {3.0, -2.0, -1.5, 5.0, 3.0, 2.0};
+    Matrix* quotient = matrix_divide_row(m, row);
+    assert_matrix_values(quotient, expected_quotient, 2, 3);
+    TEST_ASSERT_TRUE(quotient != m);
+
+    assert_matrix_values(m, matrix_values, 2, 3);
+    assert_values(row, row_values, 3);
+
+    matrix_free(sum);
+    matrix_free(difference);
+    matrix_free(product);
+    matrix_free(quotient);
+    matrix_free(m);
+    array_free(row);
+}
+
+static void test_row_operations_reject_wrong_lengths(void) {
+    Matrix* m = matrix_create(2, 3);
+    Array* shorter = array_create(2);
+    Array* longer = array_create(4);
+    Matrix* empty = matrix_create(0, 3);
+    TEST_ASSERT_NOT_NULL(m);
+    TEST_ASSERT_NOT_NULL(shorter);
+    TEST_ASSERT_NOT_NULL(longer);
+    TEST_ASSERT_NOT_NULL(empty);
+
+    TEST_ASSERT_NULL(matrix_add_row(m, shorter));
+    TEST_ASSERT_NULL(matrix_subtract_row(m, shorter));
+    TEST_ASSERT_NULL(matrix_multiply_row(m, shorter));
+    TEST_ASSERT_NULL(matrix_divide_row(m, shorter));
+    TEST_ASSERT_NULL(matrix_add_row(m, longer));
+    TEST_ASSERT_NULL(matrix_subtract_row(m, longer));
+    TEST_ASSERT_NULL(matrix_multiply_row(m, longer));
+    TEST_ASSERT_NULL(matrix_divide_row(m, longer));
+    TEST_ASSERT_NULL(matrix_add_row(empty, shorter));
+    TEST_ASSERT_NULL(matrix_subtract_row(empty, shorter));
+    TEST_ASSERT_NULL(matrix_multiply_row(empty, shorter));
+    TEST_ASSERT_NULL(matrix_divide_row(empty, shorter));
+
+    matrix_free(m);
+    matrix_free(empty);
+    array_free(shorter);
+    array_free(longer);
+}
+
+static void test_row_operations_preserve_empty_matrix_dimensions(void) {
+    const size_t shapes[][2] = {{0, 3}, {2, 0}, {0, 0}};
+    for (size_t i = 0; i < sizeof(shapes) / sizeof(shapes[0]); i++) {
+        size_t rows = shapes[i][0];
+        size_t cols = shapes[i][1];
+        Matrix* m = matrix_create(rows, cols);
+        Array* row = array_create(cols);
+        TEST_ASSERT_NOT_NULL(m);
+        TEST_ASSERT_NOT_NULL(row);
+
+        Matrix* sum = matrix_add_row(m, row);
+        assert_matrix_dimensions(sum, rows, cols);
+        TEST_ASSERT_TRUE(sum != m);
+        Matrix* difference = matrix_subtract_row(m, row);
+        assert_matrix_dimensions(difference, rows, cols);
+        TEST_ASSERT_TRUE(difference != m);
+        Matrix* product = matrix_multiply_row(m, row);
+        assert_matrix_dimensions(product, rows, cols);
+        TEST_ASSERT_TRUE(product != m);
+        Matrix* quotient = matrix_divide_row(m, row);
+        assert_matrix_dimensions(quotient, rows, cols);
+        TEST_ASSERT_TRUE(quotient != m);
+
+        matrix_free(sum);
+        matrix_free(difference);
+        matrix_free(product);
+        matrix_free(quotient);
+        matrix_free(m);
+        array_free(row);
+    }
+}
+
+static void test_row_division_by_zero_returns_infinity_or_nan(void) {
+    const double matrix_values[] = {2.0, -2.0, 6.0, 0.0, 2.0, -3.0};
+    const double row_values[] = {0.0, -0.0, 2.0};
+    Matrix* m = make_matrix(matrix_values, 2, 3);
+    Array* row = make_array(row_values, 3);
+    Matrix* quotient = matrix_divide_row(m, row);
+    assert_matrix_dimensions(quotient, 2, 3);
+
+    double value = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 0, 0, &value));
+    TEST_ASSERT_DOUBLE_IS_INF(value);
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 0, 1, &value));
+    TEST_ASSERT_DOUBLE_IS_INF(value);
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 0, 2, &value));
+    TEST_ASSERT_EQUAL_DOUBLE(3.0, value);
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 1, 0, &value));
+    TEST_ASSERT_DOUBLE_IS_NAN(value);
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 1, 1, &value));
+    TEST_ASSERT_DOUBLE_IS_NEG_INF(value);
+    TEST_ASSERT_EQUAL_INT(0, matrix_get(quotient, 1, 2, &value));
+    TEST_ASSERT_EQUAL_DOUBLE(-1.5, value);
+
+    matrix_free(quotient);
+    matrix_free(m);
+    array_free(row);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_operations_return_expected_values_and_preserve_inputs);
@@ -223,5 +377,9 @@ int main(void) {
     RUN_TEST(test_scalar_operations_return_empty_arrays_for_empty_input);
     RUN_TEST(test_scalar_division_by_zero_returns_infinity_or_nan);
     RUN_TEST(test_scalar_division_by_negative_zero_preserves_sign);
+    RUN_TEST(test_row_operations_return_expected_values_and_preserve_inputs);
+    RUN_TEST(test_row_operations_reject_wrong_lengths);
+    RUN_TEST(test_row_operations_preserve_empty_matrix_dimensions);
+    RUN_TEST(test_row_division_by_zero_returns_infinity_or_nan);
     return UNITY_END();
 }
