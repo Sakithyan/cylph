@@ -64,3 +64,48 @@ int matrix_set(Matrix* m, size_t row, size_t col, double value) {
     m->data[row * m->cols + col] = value;
     return 0;
 }
+
+/*
+ * Adds the elements along an axis, then divides each sum by divisor.
+ * The axis must be 0 or 1.
+ */
+static Array* reduce_axis(const Matrix* m, int axis, double divisor) {
+    size_t length = (axis == 0) ? m->cols : m->rows; /* number of results */
+    size_t count = (axis == 0) ? m->rows : m->cols;  /* elements per result */
+
+    Array* result = array_create(length);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    for (size_t i = 0; i < length; i++) {
+        double sum = 0.0;
+        for (size_t j = 0; j < count; j++) {
+            size_t row = (axis == 0) ? j : i;
+            size_t col = (axis == 0) ? i : j;
+            sum += m->data[row * m->cols + col];
+        }
+        /* i is always valid: result holds length elements. */
+        array_set(result, i, sum / divisor);
+    }
+    return result;
+}
+
+Array* matrix_sum_axis(const Matrix* m, int axis) {
+    if (axis != 0 && axis != 1) {
+        return NULL;
+    }
+    return reduce_axis(m, axis, 1.0);
+}
+
+Array* matrix_mean_axis(const Matrix* m, int axis) {
+    if (axis != 0 && axis != 1) {
+        return NULL;
+    }
+
+    size_t count = (axis == 0) ? m->rows : m->cols;
+    if (count == 0) {
+        return NULL;
+    }
+    return reduce_axis(m, axis, (double)count);
+}
