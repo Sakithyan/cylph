@@ -1,9 +1,27 @@
-/* Expose POSIX fileno/dup/dup2 under -std=c11 (C extensions are off). */
+/* Capturing array_print's output needs the file-descriptor duplication
+ * functions. On POSIX they live in <unistd.h> and require _POSIX_C_SOURCE
+ * under -std=c11; on Windows the same functions exist in <io.h> with a
+ * leading underscore. */
+#ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include <stddef.h>
 #include <stdio.h>
+
+#ifdef _WIN32
+#include <io.h>
+#define cylph_dup    _dup
+#define cylph_dup2   _dup2
+#define cylph_fileno _fileno
+#define cylph_close  _close
+#else
 #include <unistd.h>
+#define cylph_dup    dup
+#define cylph_dup2   dup2
+#define cylph_fileno fileno
+#define cylph_close  close
+#endif
 
 #include "cylph.h"
 #include "unity.h"
@@ -16,16 +34,16 @@ void tearDown(void) {}
  * that Unity's own reporting keeps working afterwards. */
 static void capture_print(const Array* a, char* buf, size_t buf_size) {
     fflush(stdout);
-    int saved = dup(STDOUT_FILENO);
+    int saved = cylph_dup(cylph_fileno(stdout));
     FILE* tmp = tmpfile();
     TEST_ASSERT_NOT_NULL(tmp);
-    dup2(fileno(tmp), STDOUT_FILENO);
+    cylph_dup2(cylph_fileno(tmp), cylph_fileno(stdout));
 
     array_print(a);
     fflush(stdout);
 
-    dup2(saved, STDOUT_FILENO);
-    close(saved);
+    cylph_dup2(saved, cylph_fileno(stdout));
+    cylph_close(saved);
 
     rewind(tmp);
     size_t n = fread(buf, 1, buf_size - 1, tmp);
