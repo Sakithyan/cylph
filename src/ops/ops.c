@@ -74,3 +74,45 @@ Array* array_multiply_scalar(const Array* a, double value) {
 Array* array_divide_scalar(const Array* a, double value) {
     return apply_scalar_operation(a, value, divide_values);
 }
+
+static Matrix* apply_row_operation(const Matrix* m, const Array* row,
+                                   double (*operation)(double, double)) {
+    size_t rows = matrix_rows(m);
+    size_t cols = matrix_cols(m);
+    if (array_length(row) != cols) {
+        return NULL;
+    }
+
+    Matrix* result = matrix_create(rows, cols);
+    if (result == NULL || rows == 0 || cols == 0) {
+        return result;
+    }
+
+    /* Each column uses the same array element in every matrix row. */
+    for (size_t i = 0; i < rows; i++) {
+        for (size_t j = 0; j < cols; j++) {
+            double element = 0.0;
+            double row_value = 0.0;
+            matrix_get(m, i, j, &element);
+            array_get(row, j, &row_value);
+            matrix_set(result, i, j, operation(element, row_value));
+        }
+    }
+    return result;
+}
+
+Matrix* matrix_add_row(const Matrix* m, const Array* row) {
+    return apply_row_operation(m, row, add_values);
+}
+
+Matrix* matrix_subtract_row(const Matrix* m, const Array* row) {
+    return apply_row_operation(m, row, subtract_values);
+}
+
+Matrix* matrix_multiply_row(const Matrix* m, const Array* row) {
+    return apply_row_operation(m, row, multiply_values);
+}
+
+Matrix* matrix_divide_row(const Matrix* m, const Array* row) {
+    return apply_row_operation(m, row, divide_values);
+}

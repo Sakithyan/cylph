@@ -322,4 +322,50 @@ Array* matrix_sum_axis(const Matrix* m, int axis);
  */
 Array* matrix_mean_axis(const Matrix* m, int axis);
 
+/**
+ * Adds the array to every row of a matrix.
+ *
+ * @param m   The matrix (must not be NULL).
+ * @param row The array to broadcast (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the array length differs from the number of columns or
+ *         allocation fails. Both inputs are left unchanged.
+ */
+Matrix* matrix_add_row(const Matrix* m, const Array* row);
+
+/**
+ * Subtracts the array from every row of a matrix.
+ *
+ * @param m   The matrix (must not be NULL).
+ * @param row The array to broadcast (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the array length differs from the number of columns or
+ *         allocation fails. Both inputs are left unchanged.
+ */
+Matrix* matrix_subtract_row(const Matrix* m, const Array* row);
+
+/**
+ * Multiplies every row of a matrix element by element with the array.
+ *
+ * @param m   The matrix (must not be NULL).
+ * @param row The array to broadcast (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the array length differs from the number of columns or
+ *         allocation fails. Both inputs are left unchanged.
+ */
+Matrix* matrix_multiply_row(const Matrix* m, const Array* row);
+
+/**
+ * Divides every row of a matrix element by element by the array.
+ *
+ * Floating-point division by zero yields signed infinity or NaN.
+ *
+ * @param m   The matrix (must not be NULL).
+ * @param row The array to broadcast (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the array length differs from the number of columns or
+ *         allocation fails. Both inputs are left unchanged.
+ */
+Matrix* matrix_divide_row(const Matrix* m, const Array* row);
+
 #endif /* CYLPH_H */
