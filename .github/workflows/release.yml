@@ -1,0 +1,43 @@
+name: Release
+
+# Build, test and package the library whenever a GitHub Release is published,
+# then attach the archives (produced by CPack) to that release.
+on:
+  release:
+    types: [published]
+
+# Needed so the workflow can upload assets onto the release.
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      # CPack writes cylph-<version>-<system>.zip on Windows, .tar.gz elsewhere,
+      # into the build directory (configured in CMakeLists.txt).
+      - name: Package with CPack
+        working-directory: build
+        run: cpack -C Release
+
+      - name: Attach archives to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/cylph-*
