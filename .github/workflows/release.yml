@@ -40,4 +40,6 @@ jobs:
       - name: Attach archives to the release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/cylph-*
+          files: |
+            build/cylph-*.zip
+            build/cylph-*.tar.gz
