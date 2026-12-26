@@ -54,13 +54,6 @@ Functions that create an object return `NULL` on failure, for example when
 the lengths differ. This short example does not check it, a real program
 should.
 
-To use Cylph in your own CMake project, copy this repository into it, then:
-
-```cmake
-add_subdirectory(cylph)
-target_link_libraries(my_program PRIVATE cylph)
-```
-
 A longer example, with matrices and broadcasting, is in
 [`examples/demo.c`](examples/demo.c). After building, run it with:
 
@@ -70,6 +63,49 @@ A longer example, with matrices and broadcasting, is in
 
 On Windows, the program is `build\examples\demo.exe`, or
 `build\examples\Debug\demo.exe` with Visual Studio.
+
+## Installation
+
+### Let CMake download it
+
+The simplest way. In the `CMakeLists.txt` of your project:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    cylph
+    GIT_REPOSITORY https://github.com/Sakithyan/cylph.git
+    GIT_TAG        v0.1.0
+)
+FetchContent_MakeAvailable(cylph)
+
+target_link_libraries(my_program PRIVATE cylph::cylph)
+```
+
+### Install it on your computer
+
+From the root of this repository:
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCYLPH_BUILD_TESTS=OFF
+cmake --build build --config Release
+cmake --install build --config Release --prefix /path/to/cylph
+```
+
+Then, in the `CMakeLists.txt` of your project:
+
+```cmake
+find_package(cylph 0.1 REQUIRED)
+target_link_libraries(my_program PRIVATE cylph::cylph)
+```
+
+Tell CMake where Cylph is when you configure your project:
+
+```sh
+cmake -B build -DCMAKE_PREFIX_PATH=/path/to/cylph
+```
+
+[`examples/installed`](examples/installed) is a complete project that does this.
 
 ## Build
 
