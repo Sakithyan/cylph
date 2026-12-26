@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -B build
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug
 
       - name: Build
         run: cmake --build build --config Debug --parallel
@@ -27,6 +27,15 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build -C Debug --output-on-failure
 
+      # Install Cylph, then use it from a separate project.
+      - name: Install
+        run: cmake --install build --config Debug --prefix installed
+
+      - name: Build a project that uses the installed library
+        run: |
+          cmake -S examples/installed -B build-installed -DCMAKE_PREFIX_PATH="${{ github.workspace }}/installed"
+          cmake --build build-installed --config Debug
+          ctest --test-dir build-installed -C Debug --output-on-failure
 
   # Code coverage (gcov + gcovr, C equivalent of pytest-cov from CM3).
   coverage:
