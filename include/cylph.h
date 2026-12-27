@@ -31,6 +31,20 @@ typedef struct Array Array;
 Array* array_create(size_t length);
 
 /**
+ * Creates an array of evenly spaced values from start to stop, inclusive.
+ *
+ * If count is 0, the returned array is empty. If count is 1, it contains
+ * start. For count >= 2, the first and last values are start and stop.
+ *
+ * @param start First value in the array.
+ * @param stop Last value in the array.
+ * @param count Number of values to generate.
+ * @return A new array, or NULL if the memory allocation fails. The array
+ *         must be released with array_free().
+ */
+Array* array_linspace(double start, double stop, size_t count);
+
+/**
  * Releases all the memory used by an array.
  *
  * @param a The array to release.
