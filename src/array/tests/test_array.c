@@ -353,6 +353,43 @@ static void assert_contents(const Array* a, const double* expected, size_t count
     }
 }
 
+static void test_linspace_increasing(void) {
+    const double expected[] = {0.0, 0.25, 0.5, 0.75, 1.0};
+    Array* a = array_linspace(0.0, 1.0, 5);
+    TEST_ASSERT_NOT_NULL(a);
+    assert_contents(a, expected, 5);
+    double last_value = 0.0;
+    TEST_ASSERT_EQUAL_INT(0, array_get(a, 4, &last_value));
+    TEST_ASSERT_TRUE(last_value == 1.0);
+    array_free(a);
+}
+
+static void test_linspace_decreasing(void) {
+    const double expected[] = {1.0, 0.75, 0.5, 0.25, 0.0};
+    Array* a = array_linspace(1.0, 0.0, 5);
+    TEST_ASSERT_NOT_NULL(a);
+    assert_contents(a, expected, 5);
+    double last_value = 1.0;
+    TEST_ASSERT_EQUAL_INT(0, array_get(a, 4, &last_value));
+    TEST_ASSERT_TRUE(last_value == 0.0);
+    array_free(a);
+}
+
+static void test_linspace_zero_count(void) {
+    Array* a = array_linspace(0.0, 1.0, 0);
+    TEST_ASSERT_NOT_NULL(a);
+    TEST_ASSERT_EQUAL_size_t(0, array_length(a));
+    array_free(a);
+}
+
+static void test_linspace_one_count(void) {
+    const double expected[] = {2.5};
+    Array* a = array_linspace(2.5, 10.0, 1);
+    TEST_ASSERT_NOT_NULL(a);
+    assert_contents(a, expected, 1);
+    array_free(a);
+}
+
 static void test_remove_first(void) {
     const double values[] = {1.0, 2.0, 3.0, 4.0};
     Array* a = make_array(values, 4);
@@ -495,6 +532,10 @@ int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_and_free);
     RUN_TEST(test_create_empty);
+    RUN_TEST(test_linspace_increasing);
+    RUN_TEST(test_linspace_decreasing);
+    RUN_TEST(test_linspace_zero_count);
+    RUN_TEST(test_linspace_one_count);
     RUN_TEST(test_free_null_is_safe);
     RUN_TEST(test_length);
     RUN_TEST(test_new_elements_are_zero);
