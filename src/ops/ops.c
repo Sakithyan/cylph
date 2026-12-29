@@ -116,3 +116,45 @@ Matrix* matrix_multiply_row(const Matrix* m, const Array* row) {
 Matrix* matrix_divide_row(const Matrix* m, const Array* row) {
     return apply_row_operation(m, row, divide_values);
 }
+
+static Matrix* apply_matrix_operation(const Matrix* a, const Matrix* b,
+                                      double (*operation)(double, double)) {
+    size_t rows = matrix_rows(a);
+    size_t cols = matrix_cols(a);
+    if (rows != matrix_rows(b) || cols != matrix_cols(b)) {
+        return NULL;
+    }
+
+    Matrix* result = matrix_create(rows, cols);
+    if (result == NULL || rows == 0 || cols == 0) {
+        return result;
+    }
+
+    /* The same position is valid in both inputs and in the result. */
+    for (size_t i = 0; i < rows; i++) {
+        for (size_t j = 0; j < cols; j++) {
+            double left = 0.0;
+            double right = 0.0;
+            matrix_get(a, i, j, &left);
+            matrix_get(b, i, j, &right);
+            matrix_set(result, i, j, operation(left, right));
+        }
+    }
+    return result;
+}
+
+Matrix* matrix_add(const Matrix* a, const Matrix* b) {
+    return apply_matrix_operation(a, b, add_values);
+}
+
+Matrix* matrix_subtract(const Matrix* a, const Matrix* b) {
+    return apply_matrix_operation(a, b, subtract_values);
+}
+
+Matrix* matrix_multiply(const Matrix* a, const Matrix* b) {
+    return apply_matrix_operation(a, b, multiply_values);
+}
+
+Matrix* matrix_divide(const Matrix* a, const Matrix* b) {
+    return apply_matrix_operation(a, b, divide_values);
+}
