@@ -22,6 +22,7 @@ All elements are of type `double`.
 | Reductions | `array_sum`, `array_mean`, `array_min`, `array_max` | `a.sum()` |
 | Matrices | `matrix_create`, `matrix_get`, `matrix_set` | `np.zeros((2, 3))` |
 | Reductions along an axis | `matrix_sum_axis`, `matrix_mean_axis` | `m.sum(axis=0)` |
+| Transpose and matrix product | `matrix_transpose`, `matrix_matmul` | `m.T`, `a @ b` |
 | Broadcasting a row over a matrix | `matrix_add_row`, `matrix_subtract_row`, ... | `m + row` |
 | Printing | `array_print` | `print(a)` |
 
