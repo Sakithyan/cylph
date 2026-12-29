@@ -406,4 +406,50 @@ Matrix* matrix_multiply_row(const Matrix* m, const Array* row);
  */
 Matrix* matrix_divide_row(const Matrix* m, const Array* row);
 
+/**
+ * Adds corresponding elements of two matrices.
+ *
+ * @param a The first matrix (must not be NULL).
+ * @param b The second matrix (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the dimensions differ or allocation fails.
+ *         Both inputs are left unchanged.
+ */
+Matrix* matrix_add(const Matrix* a, const Matrix* b);
+
+/**
+ * Subtracts each element of b from the corresponding element of a.
+ *
+ * @param a The first matrix (must not be NULL).
+ * @param b The second matrix (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the dimensions differ or allocation fails.
+ *         Both inputs are left unchanged.
+ */
+Matrix* matrix_subtract(const Matrix* a, const Matrix* b);
+
+/**
+ * Multiplies two matrices element by element.
+ *
+ * @param a The first matrix (must not be NULL).
+ * @param b The second matrix (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the dimensions differ or allocation fails.
+ *         Both inputs are left unchanged.
+ */
+Matrix* matrix_multiply(const Matrix* a, const Matrix* b);
+
+/**
+ * Divides each element of a by the corresponding element of b.
+ *
+ * Floating-point division by zero yields signed infinity or NaN.
+ *
+ * @param a The first matrix (must not be NULL).
+ * @param b The second matrix (must not be NULL).
+ * @return A new matrix of the same dimensions, to release with matrix_free(),
+ *         or NULL if the dimensions differ or allocation fails.
+ *         Both inputs are left unchanged.
+ */
+Matrix* matrix_divide(const Matrix* a, const Matrix* b);
+
 #endif /* CYLPH_H */
