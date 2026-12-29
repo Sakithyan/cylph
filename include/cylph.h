@@ -337,6 +337,30 @@ Array* matrix_sum_axis(const Matrix* m, int axis);
 Array* matrix_mean_axis(const Matrix* m, int axis);
 
 /**
+ * Transposes a matrix: its rows become columns.
+ *
+ * @param m The matrix (must not be NULL).
+ * @return A new matrix to release with matrix_free(), or NULL if the memory
+ *         allocation fails. The input is left unchanged.
+ */
+Matrix* matrix_transpose(const Matrix* m);
+
+/**
+ * Computes the matrix product of a and b, like a @ b in NumPy.
+ *
+ * The result has as many rows as a and as many columns as b. The same matrix
+ * can be given twice.
+ *
+ * @param a The left matrix (must not be NULL).
+ * @param b The right matrix (must not be NULL).
+ * @return A new matrix to release with matrix_free(), or NULL if the number
+ *         of columns of a differs from the number of rows of b, if the result
+ *         is too large, or if the memory allocation fails. Both inputs are
+ *         left unchanged.
+ */
+Matrix* matrix_matmul(const Matrix* a, const Matrix* b);
+
+/**
  * Adds the array to every row of a matrix.
  *
  * @param m   The matrix (must not be NULL).
