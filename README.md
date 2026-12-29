@@ -16,11 +16,13 @@ All elements are of type `double`.
 
 | Feature | Functions | NumPy equivalent |
 |---|---|---|
+| Creating arrays | `array_create`, `array_linspace` | `np.zeros(3)`, `np.linspace(0, 1, 5)` |
 | Arrays that grow by themselves | `array_append`, `array_remove`, `array_concat` | `np.append`, `np.delete`, `np.concatenate` |
 | Operations between two arrays | `array_add`, `array_subtract`, `array_multiply`, `array_divide` | `a + b` |
 | Operations with a number | `array_add_scalar`, `array_subtract_scalar`, ... | `a + 4` |
 | Reductions | `array_sum`, `array_mean`, `array_min`, `array_max` | `a.sum()` |
 | Matrices | `matrix_create`, `matrix_get`, `matrix_set` | `np.zeros((2, 3))` |
+| Operations between two matrices | `matrix_add`, `matrix_subtract`, `matrix_multiply`, `matrix_divide` | `a + b` |
 | Reductions along an axis | `matrix_sum_axis`, `matrix_mean_axis` | `m.sum(axis=0)` |
 | Transpose and matrix product | `matrix_transpose`, `matrix_matmul` | `m.T`, `a @ b` |
 | Broadcasting a row over a matrix | `matrix_add_row`, `matrix_subtract_row`, ... | `m + row` |
