@@ -109,3 +109,40 @@ Array* matrix_mean_axis(const Matrix* m, int axis) {
     }
     return reduce_axis(m, axis, (double)count);
 }
+
+Matrix* matrix_transpose(const Matrix* m) {
+    Matrix* result = matrix_create(m->cols, m->rows);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    for (size_t row = 0; row < m->rows; row++) {
+        for (size_t col = 0; col < m->cols; col++) {
+            result->data[col * result->cols + row] = m->data[row * m->cols + col];
+        }
+    }
+    return result;
+}
+
+Matrix* matrix_matmul(const Matrix* a, const Matrix* b) {
+    if (a->cols != b->rows) {
+        return NULL;
+    }
+
+    Matrix* result = matrix_create(a->rows, b->cols);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    /* Each result is a row of a multiplied by a column of b. */
+    for (size_t row = 0; row < a->rows; row++) {
+        for (size_t col = 0; col < b->cols; col++) {
+            double sum = 0.0;
+            for (size_t k = 0; k < a->cols; k++) {
+                sum += a->data[row * a->cols + k] * b->data[k * b->cols + col];
+            }
+            result->data[row * result->cols + col] = sum;
+        }
+    }
+    return result;
+}

@@ -172,6 +172,85 @@ static void test_axis_reductions_of_empty_matrix(void) {
     matrix_free(m);
 }
 
+/* Checks the size and the contents (row after row) of a matrix. */
+static void check_matrix(const Matrix* m, const double* expected, size_t rows, size_t cols) {
+    TEST_ASSERT_NOT_NULL(m);
+    TEST_ASSERT_EQUAL_size_t(rows, matrix_rows(m));
+    TEST_ASSERT_EQUAL_size_t(cols, matrix_cols(m));
+    for (size_t row = 0; row < rows; row++) {
+        for (size_t col = 0; col < cols; col++) {
+            double value = -1.0;
+            TEST_ASSERT_EQUAL_INT(0, matrix_get(m, row, col, &value));
+            TEST_ASSERT_EQUAL_DOUBLE(expected[row * cols + col], value);
+        }
+    }
+}
+
+static void test_transpose(void) {
+    Matrix* m = make_matrix();
+    Matrix* t = matrix_transpose(m);
+    const double expected[] = {1.0, 4.0, 2.0, 5.0, 3.0, 9.0};
+    check_matrix(t, expected, 3, 2);
+    matrix_free(t);
+    matrix_free(m);
+}
+
+/* a is 2x3 and b is 3x2: a @ b is 2x2 but b @ a is 3x3. */
+static void test_matmul(void) {
+    Matrix* a = make_matrix();
+    Matrix* b = matrix_transpose(a);
+    TEST_ASSERT_NOT_NULL(b);
+
+    Matrix* ab = matrix_matmul(a, b);
+    const double expected_ab[] = {14.0, 41.0, 41.0, 122.0};
+    check_matrix(ab, expected_ab, 2, 2);
+
+    Matrix* ba = matrix_matmul(b, a);
+    const double expected_ba[] = {17.0, 22.0, 39.0, 22.0, 29.0, 51.0, 39.0, 51.0, 90.0};
+    check_matrix(ba, expected_ba, 3, 3);
+
+    matrix_free(ba);
+    matrix_free(ab);
+    matrix_free(b);
+    matrix_free(a);
+}
+
+static void test_matmul_rejects_incompatible_sizes(void) {
+    Matrix* a = make_matrix();
+    TEST_ASSERT_NULL(matrix_matmul(a, a));
+    matrix_free(a);
+}
+
+static void test_transpose_and_matmul_leave_inputs_unchanged(void) {
+    Matrix* a = make_matrix();
+    Matrix* b = matrix_transpose(a);
+    TEST_ASSERT_NOT_NULL(b);
+    matrix_free(matrix_matmul(a, b));
+
+    const double expected_a[] = {1.0, 2.0, 3.0, 4.0, 5.0, 9.0};
+    const double expected_b[] = {1.0, 4.0, 2.0, 5.0, 3.0, 9.0};
+    check_matrix(a, expected_a, 2, 3);
+    check_matrix(b, expected_b, 3, 2);
+    matrix_free(b);
+    matrix_free(a);
+}
+
+static void test_transpose_and_matmul_of_empty_matrix(void) {
+    Matrix* empty = matrix_create(0, 2);
+    TEST_ASSERT_NOT_NULL(empty);
+    Matrix* t = matrix_transpose(empty);
+    check_matrix(t, NULL, 2, 0);
+
+    /* (2x0) @ (0x2): each result is a sum of zero elements */
+    Matrix* product = matrix_matmul(t, empty);
+    const double zeros[] = {0.0, 0.0, 0.0, 0.0};
+    check_matrix(product, zeros, 2, 2);
+
+    matrix_free(product);
+    matrix_free(t);
+    matrix_free(empty);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_stores_dimensions);
@@ -187,5 +266,10 @@ int main(void) {
     RUN_TEST(test_axis_reductions_leave_input_unchanged);
     RUN_TEST(test_axis_reductions_reject_invalid_axis);
     RUN_TEST(test_axis_reductions_of_empty_matrix);
+    RUN_TEST(test_transpose);
+    RUN_TEST(test_matmul);
+    RUN_TEST(test_matmul_rejects_incompatible_sizes);
+    RUN_TEST(test_transpose_and_matmul_leave_inputs_unchanged);
+    RUN_TEST(test_transpose_and_matmul_of_empty_matrix);
     return UNITY_END();
 }

@@ -31,6 +31,20 @@ typedef struct Array Array;
 Array* array_create(size_t length);
 
 /**
+ * Creates an array of evenly spaced values from start to stop, inclusive.
+ *
+ * If count is 0, the returned array is empty. If count is 1, it contains
+ * start. For count >= 2, the first and last values are start and stop.
+ *
+ * @param start First value in the array.
+ * @param stop Last value in the array.
+ * @param count Number of values to generate.
+ * @return A new array, or NULL if the memory allocation fails. The array
+ *         must be released with array_free().
+ */
+Array* array_linspace(double start, double stop, size_t count);
+
+/**
  * Releases all the memory used by an array.
  *
  * @param a The array to release.
@@ -321,6 +335,30 @@ Array* matrix_sum_axis(const Matrix* m, int axis);
  *         the memory allocation fails.
  */
 Array* matrix_mean_axis(const Matrix* m, int axis);
+
+/**
+ * Transposes a matrix: its rows become columns.
+ *
+ * @param m The matrix (must not be NULL).
+ * @return A new matrix to release with matrix_free(), or NULL if the memory
+ *         allocation fails. The input is left unchanged.
+ */
+Matrix* matrix_transpose(const Matrix* m);
+
+/**
+ * Computes the matrix product of a and b, like a @ b in NumPy.
+ *
+ * The result has as many rows as a and as many columns as b. The same matrix
+ * can be given twice.
+ *
+ * @param a The left matrix (must not be NULL).
+ * @param b The right matrix (must not be NULL).
+ * @return A new matrix to release with matrix_free(), or NULL if the number
+ *         of columns of a differs from the number of rows of b, if the result
+ *         is too large, or if the memory allocation fails. Both inputs are
+ *         left unchanged.
+ */
+Matrix* matrix_matmul(const Matrix* a, const Matrix* b);
 
 /**
  * Adds the array to every row of a matrix.

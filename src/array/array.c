@@ -33,6 +33,25 @@ Array* array_create(size_t length) {
     return a;
 }
 
+Array* array_linspace(double start, double stop, size_t count) {
+    Array* a = array_create(count);
+    if (a == NULL || count < 2) {
+        if (a != NULL && count == 1) {
+            a->data[0] = start;
+        }
+        return a;
+    }
+
+    double denominator = (double)(count - 1);
+    a->data[0] = start;
+    for (size_t i = 1; i < count - 1; i++) {
+        double fraction = (double)i / denominator;
+        a->data[i] = start * (1.0 - fraction) + stop * fraction;
+    }
+    a->data[count - 1] = stop;
+    return a;
+}
+
 void array_free(Array* a) {
     if (a == NULL) {
         return;
