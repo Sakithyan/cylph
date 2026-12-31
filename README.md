@@ -110,6 +110,15 @@ cmake -B build -DCMAKE_PREFIX_PATH=/path/to/cylph
 
 [`examples/installed`](examples/installed) is a complete project that does this.
 
+### Download an archive
+
+Each [release](https://github.com/Sakithyan/cylph/releases) provides Cylph
+already compiled, for Linux and for Windows. Extract the archive, then use
+`find_package` as above, with `CMAKE_PREFIX_PATH` set to the extracted folder.
+
+The Windows archive is built with Visual Studio and does not work with MinGW.
+With MinGW, use `FetchContent` instead.
+
 ## Build
 
 Requirements:
