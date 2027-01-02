@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Added `array_slice` to copy a half-open range of an array into a new array.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

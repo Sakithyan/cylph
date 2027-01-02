@@ -186,3 +186,18 @@ Array* array_concat(const Array* a, const Array* b) {
     memcpy(result->data + a->length, b->data, b->length * sizeof(double));
     return result;
 }
+
+Array* array_slice(const Array* a, size_t start, size_t stop) {
+    if (start > stop || stop > a->length) {
+        return NULL;
+    }
+
+    size_t count = stop - start;
+    Array* result = array_create(count);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    memcpy(result->data, a->data + start, count * sizeof(double));
+    return result;
+}
