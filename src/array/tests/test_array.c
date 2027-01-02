@@ -528,6 +528,71 @@ static void test_concat_result_is_independent(void) {
     array_free(a);
 }
 
+static void test_slice_middle(void) {
+    const double values[] = {10.0, 20.0, 30.0, 40.0, 50.0};
+    Array* a = make_array(values, 5);
+
+    Array* result = array_slice(a, 1, 4);
+    TEST_ASSERT_NOT_NULL(result);
+    const double expected[] = {20.0, 30.0, 40.0};
+    assert_contents(result, expected, 3);
+
+    array_free(result);
+    array_free(a);
+}
+
+static void test_slice_whole_array(void) {
+    const double values[] = {1.0, 2.0, 3.0};
+    Array* a = make_array(values, 3);
+
+    Array* result = array_slice(a, 0, 3);
+    TEST_ASSERT_NOT_NULL(result);
+    assert_contents(result, values, 3);
+
+    array_free(result);
+    array_free(a);
+}
+
+static void test_slice_empty(void) {
+    const double values[] = {1.0, 2.0, 3.0};
+    Array* a = make_array(values, 3);
+
+    Array* result = array_slice(a, 2, 2);
+    TEST_ASSERT_NOT_NULL(result);
+    TEST_ASSERT_EQUAL_size_t(0, array_length(result));
+
+    array_free(result);
+    array_free(a);
+}
+
+static void test_slice_invalid_bounds(void) {
+    const double values[] = {1.0, 2.0, 3.0};
+    Array* a = make_array(values, 3);
+
+    TEST_ASSERT_NULL(array_slice(a, 3, 2));
+    TEST_ASSERT_NULL(array_slice(a, 2, 4));
+    assert_contents(a, values, 3);
+
+    array_free(a);
+}
+
+static void test_slice_input_unchanged_and_result_independent(void) {
+    const double values[] = {10.0, 20.0, 30.0};
+    Array* a = make_array(values, 3);
+
+    Array* result = array_slice(a, 1, 3);
+    TEST_ASSERT_NOT_NULL(result);
+    TEST_ASSERT_EQUAL_INT(0, array_set(result, 0, 99.0));
+    TEST_ASSERT_EQUAL_INT(0, array_append(result, 40.0));
+
+    const double expected[] = {99.0, 30.0, 40.0};
+    assert_contents(result, expected, 3);
+    assert_contents(a, values, 3);
+
+    array_free(result);
+    array_free(a);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_and_free);
@@ -569,5 +634,10 @@ int main(void) {
     RUN_TEST(test_concat_with_empty_array);
     RUN_TEST(test_concat_array_with_itself);
     RUN_TEST(test_concat_result_is_independent);
+    RUN_TEST(test_slice_middle);
+    RUN_TEST(test_slice_whole_array);
+    RUN_TEST(test_slice_empty);
+    RUN_TEST(test_slice_invalid_bounds);
+    RUN_TEST(test_slice_input_unchanged_and_result_independent);
     return UNITY_END();
 }

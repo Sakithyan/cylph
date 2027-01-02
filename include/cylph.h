@@ -246,6 +246,21 @@ int array_remove(Array* a, size_t index);
 Array* array_concat(const Array* a, const Array* b);
 
 /**
+ * Copies a half-open slice of an array.
+ *
+ * The element at start is included and the element at stop is excluded.
+ * For example, a slice from 1 to 4 contains elements 1, 2 and 3.
+ *
+ * @param a     The source array (must not be NULL).
+ * @param start Index of the first element to copy.
+ * @param stop  Index one past the last element to copy.
+ * @return A new array, or NULL if start is greater than stop, stop is greater
+ *         than the source length, or allocation fails. The array must be
+ *         released with array_free(). The input is left unchanged.
+ */
+Array* array_slice(const Array* a, size_t start, size_t stop);
+
+/**
  * A two-dimensional matrix of doubles, stored row after row.
  *
  * The structure is opaque, like Array.
